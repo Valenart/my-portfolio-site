@@ -33,7 +33,7 @@ function ParallaxText({ children, baseVelocity = 100 }) {
     const x = useTransform(baseX, (v) => `${wrap(0, -50, v)}%`);
 
     const directionFactor = useRef(1);
-    useAnimationFrame((t, delta) => {
+    useAnimationFrame((...[, delta]) => {
         let moveBy = directionFactor.current * baseVelocity * (delta / 1000);
 
         if (velocityFactor.get() < 0) {

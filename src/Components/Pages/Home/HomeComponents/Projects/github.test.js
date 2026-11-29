@@ -31,7 +31,7 @@ test('allows retry after GitHub rejects a request', async () => {
 test('reads all repository pages and returns only the five most used languages', async () => {
     axios.get.mockImplementation(async (url, config) => {
         if (url.endsWith('/repos')) return { data: config.params.page === 1
-            ? Array.from({ length: 100 }, (_, i) => ({ full_name: `Valenart/repo${i}` }))
+            ? Array.from(Array(100).keys(), i => ({ full_name: `Valenart/repo${i}` }))
             : [{ full_name: 'Valenart/last' }] };
         return { data: { A: 6, B: 5, C: 4, D: 3, E: 2, F: 1 } };
     });
