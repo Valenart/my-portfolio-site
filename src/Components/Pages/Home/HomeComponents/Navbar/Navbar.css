@@ -2,6 +2,34 @@
 /*GERAL*/
 /********************************************/
 
+.portfolio-announcement {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 14px 24px;
+    color: #292929;
+    background: linear-gradient(110deg, #ffffff 0%, #f3f3f3 50%, #dcdcdc 100%);
+    border-bottom: 1px solid #d5d5d5;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    text-align: center;
+}
+
+.portfolio-announcement p {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.6;
+}
+
+.portfolio-announcement strong {
+    font-weight: 700;
+}
+
+.my-sign-announcement {
+    width: 150px;
+    height: auto;
+    margin-top: 10px;
+}
+
 #main-navbar {
     color: white;
     display: flex;

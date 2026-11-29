@@ -34,7 +34,6 @@ function Home() {
             <h1 id="titleCards-skillsResponsive">As habilidades que moldam meu trabalho</h1>
             <SkillsResponsive/>
             <Skills/>
-            <Certification/>
             <Networking/>
             <Footer/>
         </main>
