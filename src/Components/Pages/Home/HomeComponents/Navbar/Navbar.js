@@ -1,6 +1,6 @@
 import "./Navbar.css";
 import MyLogo from "../../../../../Assets/Png/MySign/MyLogoWhite.png";
-import React, {useEffect, useState} from "react";
+import React from "react";
 
 
 import Mysign from "../../../../../Assets/SVG Icons/Images SVG/MySignWhite.svg";

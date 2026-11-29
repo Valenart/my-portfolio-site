@@ -1,6 +1,6 @@
 import './Projects.css';
 import { useEffect, useState } from "react";
-import axios from "axios";
+import { getGithubLanguages } from "./github";
 
 import { IoLogoGithub } from "react-icons/io5";
 import { MdArrowOutward } from "react-icons/md";
@@ -38,80 +38,34 @@ export default function Projects() {
         };
     };
 
-    const [dados, setDados] = useState([]);
     const [porcentagens, setPorcentagens] = useState({});
+    const [carregando, setCarregando] = useState(true);
+    const [erroApi, setErroApi] = useState('');
 
 
+
+    const [tentativa, setTentativa] = useState(0);
 
     useEffect(() => {
-        const fetchData = async () => {
-            const token = process.env.SECRET_KEY;
-            const headers = { Authorization: `token ${token}` };
-
-            try {
-                const resposta = await axios.get(
-                    'https://api.github.com/users/valenart/repos',
-                    { headers }
-                );
-                const repos = resposta.data;
-
-                const linguagens = await Promise.all(
-                    repos.map(async (valoresRepositorios) => {
-                        const linguagensRepositorios = await axios.get(
-                            `https://api.github.com/repos/${valoresRepositorios.full_name}/languages`,
-                            { headers }
-                        );
-                        return linguagensRepositorios.data;
-                    })
-                );
-
-                const arrayLinguagens = linguagens.filter(
-                    (linguagem) => Object.keys(linguagem).length > 0
-                );
-
-                let somatorioLinguagens = {};
-                arrayLinguagens.forEach((linguagem) => {
-                    for (const [lingua, bytes] of Object.entries(linguagem)) {
-                        somatorioLinguagens[lingua] =
-                            (somatorioLinguagens[lingua] || 0) + bytes;
-                    }
-                });
-
-                const totalLinguagens = Object.values(somatorioLinguagens).reduce(
-                    (acc, curr) => acc + curr,
-                    0
-                );
-
-                const porcentagensCalculadas = {};
-                for (const [lingua, total] of Object.entries(somatorioLinguagens)) {
-                    porcentagensCalculadas[lingua] = (
-                        (total / totalLinguagens) *
-                        100
-                    ).toFixed(1);
-                }
-
-                const somaPorcentagens = Object.values(porcentagensCalculadas).reduce(
-                    (acc, curr) => acc + parseFloat(curr),
-                    0
-                );
-
-                if (Math.abs(somaPorcentagens - 100) > 0.01) {
-                    console.warn(
-                        `A soma das porcentagens (${somaPorcentagens}) não é exatamente 100%.`
-                    );
-                }
-
-                setDados(somatorioLinguagens);
-                setPorcentagens(porcentagensCalculadas);
-
-            } catch (erro) {
-                console.error("Erro ao buscar dados:", erro);
-            }
-        };
-
-        fetchData();
-    }, []);
-
+        let ativo = true;
+        setCarregando(true);
+        setErroApi('');
+        getGithubLanguages()
+            .then(resultado => {
+                if (ativo) setPorcentagens(resultado);
+            })
+            .catch(erro => {
+                if (!ativo) return;
+                const status = erro.response?.status;
+                setErroApi(status === 403 || status === 429
+                    ? 'O GitHub limitou as consultas. Aguarde antes de tentar novamente.'
+                    : 'Falha ao carregar as linguagens do GitHub. Verifique sua conexão e tente novamente.');
+            })
+            .finally(() => {
+                if (ativo) setCarregando(false);
+            });
+        return () => { ativo = false; };
+    }, [tentativa]);
 
     return (
         <section id="main-projects">
@@ -139,6 +93,16 @@ export default function Projects() {
                     <h3 style={{ fontWeight: '500', fontSize: '14px', color: '#D9D9D9', textAlign: "center" }} id="altTextPerfilGitHub">Conheça
                         alguns Projetos que estão no GitHub</h3>
                     <ul id="listLanguagesAPI-projects">
+                        {carregando && <li role="status">Carregando linguagens do GitHub...</li>}
+                        {erroApi && <li role="alert">
+                            {erroApi}
+                            <button className="github-retry" onClick={() => setTentativa(valor => valor + 1)}>
+                                Tentar novamente
+                            </button>
+                        </li>}
+                        {!carregando && !erroApi && Object.keys(porcentagens).length === 0 && (
+                            <li>Nenhuma linguagem encontrada nos repositórios públicos.</li>
+                        )}
                         {Object.entries(porcentagens).map(([lingua, porcentagem]) => (
                             <li key={lingua}>
                                 <p><strong>{lingua}</strong> - {porcentagem}%</p>

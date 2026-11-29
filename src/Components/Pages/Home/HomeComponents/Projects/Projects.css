@@ -15,6 +15,17 @@
     margin-block: 15px;
 }
 
+.github-retry {
+    display: block;
+    margin-top: 12px;
+    padding: 8px 12px;
+    border: 1px solid #d3d3d3;
+    border-radius: 4px;
+    color: white;
+    background: #1c1c1c;
+    cursor: pointer;
+}
+
 
 #divPerfilGithub-projects {
     overflow: hidden;
